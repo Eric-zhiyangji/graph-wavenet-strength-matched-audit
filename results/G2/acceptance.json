@@ -1,0 +1,42 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "G2/refit/acceptance.json",
+    "sha256": "9b43fdb7dce351a3de0544c7b8f70cf2247c682e604fc4b809fe702cf0f6c468"
+  },
+  "data": {
+    "status": "PASS",
+    "group": {
+      "group_id": "G2",
+      "donor_seed": 20261219,
+      "refit_seed": 20261220
+    },
+    "shared_batch_order": true,
+    "initial_tensors_and_final_rng_verified": true,
+    "pair_manifest_sha256": "df3e475d099869aaef6104643135e6bceac60f4a70b72464dce0d212cb05e499",
+    "run_config_sha256": "1e59ef83038faca61defd215b98bd261298629d01bf87ebf63eb99792c935109",
+    "producer_consumer": {
+      "producer_runner_sha256": "04bb86897ca7cb3e2a59de104ae172d2db95d27f2ca027e75457e1c8cc1b984c",
+      "consumer_runner_sha256": "41d24e2239c21c04b4f06da17888e90947c253f61e05255e075a1ed00b487aad",
+      "bridge": {
+        "version": "g2-producer-consumer-bridge-v1",
+        "registration_sha256": "c5f3832c4be292764d725d03d609bcb95187f751996deb9056f6815103e486fe"
+      }
+    },
+    "arms": {
+      "A": {
+        "checkpoint_sha256": "a8eb2ad27eb7c604b6e5eedb3a045d4eaa43088e57cc36293bf030df2dd15571",
+        "checkpoint_bytes": 1951739,
+        "trainable_parameter_count": 289548,
+        "trainable_tensors": 82
+      },
+      "M": {
+        "checkpoint_sha256": "058d1b5406a1a96dcfb4eff5e29e37473809f96b9ba2c94741033f3188094a52",
+        "checkpoint_bytes": 1951739,
+        "trainable_parameter_count": 289548,
+        "trainable_tensors": 82
+      }
+    }
+  }
+}

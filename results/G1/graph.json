@@ -1,0 +1,49 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "donor-acceptance/cuda_readiness.json",
+    "sha256": "10e69ad1f128f44e1bbf06cec8f9bcf5773fcc10d9983f0bd2673e856b599d57"
+  },
+  "data": {
+    "status": "PASS",
+    "structure_gate": true,
+    "checkpoint_sha256": "9ed4bef6d03243b501d4aed8f7e5c93e9dcf0c81cd9eae017ec823c4bd68a371",
+    "split_lock_sha256": "9fe65fdbaa730e23d612c1a3927a28ddf1f7eea203d9452a104019686c99cd96",
+    "panel_sha256": "623cba5df724fe7c34eab7d5f56bd6d89e323ca4a21703ef79d80fa4ec22d57c",
+    "matrix_sha256": {
+      "A": "5c4f80ac84a99ca077bc69f5d920d55281f47f97d11181915135b7d1af1d393d",
+      "A2": "62e708f987517df9cdc69daf720081b0370b18f7776e28a55986ec61a092d102",
+      "M": "4fe184829d938edfec629c0a059425fd43f95f086915c53e4169bdb1a4988751",
+      "M2": "9ae78cd9d9942b89819cca80cc10d722ada45a2fde784b4c5baae8eceda656f8"
+    },
+    "matrix_diagnostics": {
+      "M": {
+        "fp64_matching": {
+          "row_error": 9.36584143573782e-12,
+          "column_error": 1.5543122344752192e-15,
+          "diagonal_error": 0.0,
+          "total": 207.00000018416907,
+          "frobenius_off_relative": 0.4402694027579549,
+          "mean_top5_overlap": 0.20193236714975846
+        },
+        "fp32": {
+          "row_error": 5.3551048040390015e-09,
+          "column_error": 4.889443516731262e-09,
+          "diagonal_error": 0.0,
+          "total": 207.00000018114224,
+          "frobenius_off_relative": 0.44026940285197685,
+          "mean_top5_overlap": 0.20193236714975846
+        },
+        "square_fp32": {
+          "row_error": 6.472691893577576e-08,
+          "column_error": 0.055410799104720354,
+          "diagonal_error": 0.0010850830003619194,
+          "total": 207.0000000805594,
+          "frobenius_off_relative": 0.029604987687094485,
+          "mean_top5_overlap": 0.8917874396135266
+        }
+      }
+    }
+  }
+}

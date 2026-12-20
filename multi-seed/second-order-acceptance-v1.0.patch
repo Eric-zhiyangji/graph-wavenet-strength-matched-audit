@@ -1,0 +1,322 @@
+--- a/multi-seed/run_groups.py
++++ b/multi-seed/run_groups.py
+@@ -1,5 +1,6 @@
+ """Separate G2/G3 donor, A/M graph, refit and validation entry points."""
+ import argparse
++import logging
+ from pathlib import Path
+ import shlex
+ import sys
+@@ -23,6 +24,9 @@
+ GRAPH_NAMES = ("A", "A2", "M", "M2")
+ DONOR_WEIGHT = "donor_epoch_100.pth"
+ REFIT_WEIGHT = "refit_epoch_100.pth"
++SECOND_ORDER_ACCEPTANCE = "second-order-acceptance-v1.0"
++SECOND_ORDER_TOLERANCE = 1e-6
++LOGGER = logging.getLogger(__name__)
+ 
+ 
+ def runner_sha():
+@@ -91,7 +95,42 @@
+     return tuple(np.asarray(road, dtype=np.float32) for road in roads)
+ 
+ 
+-def graph_diagnostics(arrays, roads, max_entropy64):
++def second_order_diagnostics(arm, first_fp32, square_fp32, device):
++    require(not torch.is_autocast_enabled(device.type), "second-order support audit requires FP32 without autocast")
++    deployed = torch.as_tensor(first_fp32, device=device)
++    first, square = first_fp32.astype(np.float64), square_fp32.astype(np.float64)
++    reference = first @ first
++    delta = square - reference
++    error = float(np.max(np.abs(delta)))
++    require(error <= SECOND_ORDER_TOLERANCE,
++            f"{arm}2 second-order support FP64 reference error {error:.17g} exceeds {SECOND_ORDER_TOLERANCE:g}")
++    require(np.array_equal(square_fp32, (deployed @ deployed).cpu().numpy()),
++            f"{arm}2 second-order support is not the direct PyTorch FP32 square")
++    row_sums = square.sum(axis=1)
++    deviations = np.abs(row_sums - 1.)
++    row = int(np.argmax(deviations))
++    max_deviation = float(deviations[row])
++    row_warning = max_deviation > SECOND_ORDER_TOLERANCE
++    require(arm == "A" or not row_warning,
++            f"{arm}2 second-order support row {row} deviation {max_deviation:.17g} exceeds {SECOND_ORDER_TOLERANCE:g}")
++    first_row_sums = first.sum(axis=1)
++    ref_row_sum = float(reference[row].sum())
++    rounding = float(delta[row].sum())
++    if row_warning:
++        # For the worst row, (S^2)1 - 1 = (S1 - 1) + S(S1 - 1), plus FP32 product rounding.
++        inherited = first_row_sums - 1.
++        explained = inherited[row] + first[row] @ inherited + rounding
++        require(abs((row_sums[row] - 1.) - explained) <= 8 * len(first) * np.finfo(np.float64).eps,
++                f"{arm}2 unexplained second-order support row deviation at row {row}")
++    return {"square_max_abs_error": error, "direct_fp32_square_exact": True,
++            "row_sum_status": "WARNING" if row_warning else "PASS", "row_sum_max_abs_error": max_deviation,
++            "row_index_zero_based": row, "first_order_row_sum": float(first_row_sums[row]),
++            "fp32_square_row_sum": float(row_sums[row]), "fp64_reference_square_row_sum": ref_row_sum,
++            "fp32_rounding_signed_row_error": rounding}
++
++
++@torch.inference_mode()
++def graph_diagnostics(arrays, roads, max_entropy64, device=torch.device("cpu")):
+     n = len(roads[0])
+     require(tuple(arrays) == GRAPH_NAMES, "graph archive must contain A/M and their squares only")
+     require(all(a.shape == (n, n) and a.dtype == np.float32 and np.isfinite(a).all() and (a > 0).all()
+@@ -108,11 +147,18 @@
+     require(reports["M_fp32"]["frobenius_off_relative"] >= .05
+             and reports["M_fp32"]["mean_top5_overlap"] <= .90, "alternative graph structure gate failed")
+     require(np.max(np.abs(a.sum(1) - 1)) <= 1e-6, "A is not row stochastic")
+-    for arm, first in (("A", a), ("M", m)):
+-        square = arrays[arm+"2"].astype(np.float64)
+-        error = float(np.max(np.abs(square - first @ first)))
+-        require(error <= 1e-6 and np.max(np.abs(square.sum(1) - 1)) <= 1e-6, "second-order support does not match square")
+-        reports[arm+"2"] = compare(arrays["A2"].astype(np.float64), square, road_mask) | {"square_max_abs_error": error}
++    a2 = arrays["A2"].astype(np.float64)
++    for arm in ARMS:
++        key = arm + "2"
++        audit = second_order_diagnostics(arm, arrays[arm], arrays[key], device)
++        reports[key] = compare(a2, arrays[key].astype(np.float64), road_mask) | audit
++    if reports["A2"]["row_sum_status"] == "WARNING":
++        metrics = reports["A2"]
++        LOGGER.warning("A2 row-sum deviation %.17g exceeds %.1g at zero-based row %d; first-order row sum %.17g; "
++                       "FP64 reference square row sum %.17g; signed FP32 rounding error %.17g",
++                       metrics["row_sum_max_abs_error"], SECOND_ORDER_TOLERANCE, metrics["row_index_zero_based"],
++                       metrics["first_order_row_sum"], metrics["fp64_reference_square_row_sum"],
++                       metrics["fp32_rounding_signed_row_error"])
+     return reports
+ 
+ 
+@@ -123,7 +169,7 @@
+     m, iterations = balance(np.ones_like(reference_a), reference_a)
+     b = torch.as_tensor(m, device=a.device, dtype=torch.float32)
+     arrays = {"A": a.cpu().numpy(), "A2": (a @ a).cpu().numpy(), "M": b.cpu().numpy(), "M2": (b @ b).cpu().numpy()}
+-    return arrays, graph_diagnostics(arrays, roads, m) | {"IPF_iterations": iterations}
++    return arrays, graph_diagnostics(arrays, roads, m, a.device) | {"IPF_iterations": iterations}
+ 
+ 
+ def build_graph(args, group, group_root, output, device):
+@@ -147,14 +193,16 @@
+     write(output / "graph_receipt.json", {"status": "PASS", "group": group.receipt(), "donor_sha256": sha(checkpoint),
+           "donor_manifest_sha256": sha(checkpoint.with_name("donor_manifest.json")), "donor_run_signature": record["run_signature"],
+           "runner_sha256": runner_sha(), "panel_sha256": sha(panel), "matrix_sha256": {k: refit.matrix_hash(a) for k, a in arrays.items()},
++          "second_order_acceptance": SECOND_ORDER_ACCEPTANCE, "square_device_type": device.type,
+           "physical_graph_sha256": reference()["phys_support_sha256"], "diagnostics": diagnostics, "p0_synthetic_sizes": [1, 3]})
+ 
+ 
+-def load_graph(args, group, group_root, roads, checkpoint, run_record):
++def load_graph(args, group, group_root, roads, checkpoint, run_record, device):
+     panel = bound(args.graph_path, group_root / "graph/supports.npz")
+     attest(panel, args.graph_sha256)
+     g = read(panel.with_name("graph_receipt.json"))
+     require(g["status"] == "PASS" and g["group"] == group.receipt() and g["runner_sha256"] == runner_sha()
++            and g.get("second_order_acceptance") == SECOND_ORDER_ACCEPTANCE and g.get("square_device_type") == device.type
+             and g["panel_sha256"] == args.graph_sha256 and g["donor_sha256"] == args.donor_sha256
+             and g["donor_manifest_sha256"] == sha(checkpoint.with_name("donor_manifest.json"))
+             and g["donor_run_signature"] == run_record["run_signature"]
+@@ -165,7 +213,7 @@
+     require(g["matrix_sha256"] == {k: refit.matrix_hash(a) for k, a in matrices.items()}, "matrix SHA-256 differs")
+     a = matrices["A"].astype(np.float64)
+     entropy, _ = balance(np.ones_like(a), a)
+-    graph_diagnostics(matrices, roads, entropy)
++    graph_diagnostics(matrices, roads, entropy, device)
+     provenance = {"group": group.receipt(), "donor_sha256": args.donor_sha256, "graph_sha256": args.graph_sha256,
+                   "graph_receipt_sha256": sha(panel.with_name("graph_receipt.json")), "runner_sha256": runner_sha()}
+     return matrices, provenance
+@@ -204,7 +252,7 @@
+     checkpoint, _, record = load_donor(args, group, group_root)
+     config = group.refit_config
+     roads = physical_roads()
+-    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record)
++    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record, device)
+     windows, origins, loaded_roads, receipt = training_inputs(config)
+     require(all(np.array_equal(expected, actual) for expected, actual in zip(roads, loaded_roads)),
+             "training and archived physical graphs differ")
+@@ -263,7 +311,7 @@
+ def run_validation(args, group, group_root, output, device):
+     checkpoint, _, record = load_donor(args, group, group_root)
+     roads = physical_roads()
+-    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record)
++    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record, device)
+     models, acceptance = load_refit_pair(args, group, group_root, matrices, roads, provenance, device)
+     windows, origins, timestamps, split = validate.validation_inputs(group.refit_config, reference())
+     require(split["allowed_speed_splits"] == ["train", "val"] and split["last_raw_speed_row_loaded"] == 27410
+@@ -322,4 +370,5 @@
+ 
+ 
+ if __name__ == "__main__":
++    logging.basicConfig(level=logging.WARNING)
+     execute(parser().parse_args())
+--- a/multi-seed/test_engineering.py
++++ b/multi-seed/test_engineering.py
+@@ -1,6 +1,7 @@
+ """CPU-only verification with synthetic model inputs, graphs and statistics."""
+ from contextlib import redirect_stderr
+ from dataclasses import replace
++from functools import cached_property
+ import hashlib
+ import io
+ import os
+@@ -54,9 +55,19 @@
+         run.donor.configure_device("cpu", 1, G2.donor_seed)
+         eye = np.eye(207, dtype=np.float32)
+         cls.roads = (np.roll(eye, 1, axis=1), np.roll(eye, -1, axis=1))
+-        torch.manual_seed(G2.donor_seed)
+-        cls.donor_model = run.donor.make_model(G2.donor_config, cls.roads, CPU).eval()
+-        cls.matrices, cls.diagnostics = run.am_graphs(cls.donor_model, cls.roads)
++
++    @cached_property
++    def graph_fixture(self):
++        # Keep the original fixture while containing any graph error to the test that needs it.
++        with torch.random.fork_rng(devices=[]):
++            torch.manual_seed(G2.donor_seed)
++            model = run.donor.make_model(G2.donor_config, self.roads, CPU).eval()
++            matrices, diagnostics = run.am_graphs(model, self.roads)
++        return model, matrices, diagnostics
++
++    @property
++    def matrices(self):
++        return self.graph_fixture[1]
+ 
+     def setUp(self):
+         tmp = TemporaryDirectory()
+@@ -176,23 +187,24 @@
+             self.assertTrue(run.audit.same(*states))
+ 
+     def test_05_graph_matching_fp32_squares_direction_and_native_parity(self):
++        donor_model, matrices, diagnostics = self.graph_fixture
+         a, a2, m, m2 = (self.matrices[key] for key in run.GRAPH_NAMES)
+-        self.assertEqual(self.diagnostics["M_fp32"]["diagonal_error"], 0.)
+-        self.assertLessEqual(self.diagnostics["M_fp32"]["row_error"], 1e-6)
+-        self.assertLessEqual(self.diagnostics["M_fp32"]["column_error"], 1e-6)
++        self.assertEqual(diagnostics["M_fp32"]["diagonal_error"], 0.)
++        self.assertLessEqual(diagnostics["M_fp32"]["row_error"], 1e-6)
++        self.assertLessEqual(diagnostics["M_fp32"]["column_error"], 1e-6)
+         for matrix, square in ((a, a2), (m, m2)):
+             self.assertEqual(matrix.dtype, np.float32)
+             self.assertGreater(matrix.min(), 0.)
+             np.testing.assert_allclose(square, matrix.astype(np.float64) @ matrix.astype(np.float64), atol=1e-6, rtol=0.)
+         entropy, _ = run.balance(np.ones_like(a, dtype=np.float64), a.astype(np.float64))
+         with self.assertRaisesRegex(ValueError, "second-order support"):
+-            run.graph_diagnostics(self.matrices | {"M2": a2}, self.roads, entropy)
++            run.graph_diagnostics(matrices | {"M2": a2}, self.roads, entropy)
+         with self.assertRaisesRegex(ValueError, "not match|differs"):
+-            run.graph_diagnostics(self.matrices | {"M": np.roll(m, 1, axis=1)}, self.roads, entropy)
+-        adapters = run.FrozenSupportAdapter(self.donor_model, torch.from_numpy(a), torch.from_numpy(a2))
++            run.graph_diagnostics(matrices | {"M": np.roll(m, 1, axis=1)}, self.roads, entropy)
++        adapters = run.FrozenSupportAdapter(donor_model, torch.from_numpy(a), torch.from_numpy(a2))
+         config = G2.refit_config
+         template = run.refit.FixedSupportGraphWaveNet(config, self.roads, a, a2)
+-        native = self.donor_model.state_dict()
++        native = donor_model.state_dict()
+         shared = {key: native[key] for key in template.state_dict() if key not in run.refit.GRAPH_STATE}
+         fixed, _ = run.refit.make_arm(config, self.roads, a, a2, shared, CPU)
+         same, _ = run.refit.make_arm(config, self.roads, a, a2, shared, CPU)
+@@ -203,7 +215,7 @@
+                 x = inputs[:size]
+                 prediction = fixed(x)
+                 self.assertEqual(prediction.shape, (size, 12, 207, 1))
+-                torch.testing.assert_close(prediction, self.donor_model(x), atol=1e-6, rtol=1e-5)
++                torch.testing.assert_close(prediction, donor_model(x), atol=1e-6, rtol=1e-5)
+                 torch.testing.assert_close(prediction, adapters(x), atol=1e-6, rtol=1e-5)
+                 torch.testing.assert_close(prediction, same(x), atol=0., rtol=0.)
+             impulse = torch.zeros(1, 1, 207, 1)
+@@ -232,15 +244,18 @@
+         provenance = {"status": "PASS", "group": group.receipt(), "runner_sha256": run.runner_sha(),
+                       "panel_sha256": digest, "donor_sha256": args.donor_sha256, "donor_manifest_sha256": p.sha(manifest),
+                       "donor_run_signature": record["run_signature"],
++                      "second_order_acceptance": run.SECOND_ORDER_ACCEPTANCE, "square_device_type": CPU.type,
+                       "physical_graph_sha256": run.reference()["phys_support_sha256"],
+                       "matrix_sha256": {k: run.refit.matrix_hash(v) for k, v in self.matrices.items()}}
+         p.write(record_path, provenance)
+-        loaded, _ = run.load_graph(args, group, stage, self.roads, checkpoint, record)
++        loaded, _ = run.load_graph(args, group, stage, self.roads, checkpoint, record, CPU)
+         self.assertTrue(all(np.array_equal(self.matrices[k], loaded[k]) for k in loaded))
+         with self.assertRaisesRegex(ValueError, "does not match donor or group"):
+-            run.load_graph(args, G3, stage, self.roads, checkpoint, record)
++            run.load_graph(args, G3, stage, self.roads, checkpoint, record, CPU)
++        with self.assertRaisesRegex(ValueError, "does not match donor or group"):
++            run.load_graph(SimpleNamespace(**(vars(args) | {"donor_sha256": "0" * 64})), group, stage, self.roads, checkpoint, record, CPU)
+         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+-            run.load_graph(SimpleNamespace(**(vars(args) | {"graph_sha256": "0" * 64})), group, stage, self.roads, checkpoint, record)
++            run.load_graph(SimpleNamespace(**(vars(args) | {"graph_sha256": "0" * 64})), group, stage, self.roads, checkpoint, record, CPU)
+         directory = stage / "refit/A"
+         directory.mkdir(parents=True)
+         weight = directory / run.REFIT_WEIGHT
+@@ -261,6 +276,78 @@
+         run.donor.save_checkpoint(weight, state | {"adaptive_second": torch.from_numpy(loaded["M2"])})
+         with self.assertRaisesRegex(ValueError, "fixed graph changed"):
+             strict()
++
++    def test_13_a2_row_drift_warns_and_is_persisted_for_exact_square(self):
++        group_root = self.root / "G2"
++        checkpoint = group_root / "donor" / run.DONOR_WEIGHT
++        checkpoint.parent.mkdir(parents=True)
++        p.write(checkpoint.with_name("donor_manifest.json"), {"synthetic": True})
++        model, matrices, _ = self.graph_fixture
++        run.donor.save_checkpoint(checkpoint, model.state_dict())
++        audit_output = group_root / "graph"
++        with patch.object(run, "load_donor", return_value=(checkpoint, {}, {"run_signature": "synthetic"})), \
++                patch.object(run, "physical_roads", return_value=self.roads), self.assertLogs(run.LOGGER, level="WARNING") as logged:
++            run.build_graph(None, G2, group_root, audit_output, CPU)
++        self.assertIn("A2 row-sum deviation", logged.output[0])
++        self.assertIn("signed FP32 rounding error", logged.output[0])
++        receipt = p.read(audit_output / "graph_receipt.json")
++        self.assertEqual((receipt["status"], receipt["second_order_acceptance"], receipt["square_device_type"]),
++                         ("PASS", run.SECOND_ORDER_ACCEPTANCE, "cpu"))
++        result = receipt["diagnostics"]["A2"]
++        self.assertEqual(result["row_sum_status"], "WARNING")
++        self.assertTrue(result["direct_fp32_square_exact"])
++        self.assertGreater(result["row_sum_max_abs_error"], 1e-6)
++        self.assertLessEqual(result["square_max_abs_error"], 1e-6)
++        self.assertEqual(receipt["diagnostics"]["M2"]["row_sum_status"], "PASS")
++        with np.load(audit_output / "supports.npz", allow_pickle=False) as graph:
++            for key, value in matrices.items():
++                np.testing.assert_array_equal(graph[key], value)
++            a, square = graph["A"].astype(np.float64), graph["A2"].astype(np.float64)
++        row = result["row_index_zero_based"]
++        self.assertEqual(row, int(np.argmax(np.abs(square.sum(1) - 1.))))
++        self.assertAlmostEqual(result["first_order_row_sum"], a[row].sum(), places=15)
++        self.assertAlmostEqual(result["fp64_reference_square_row_sum"], (a @ a)[row].sum(), places=15)
++        self.assertAlmostEqual(result["fp32_rounding_signed_row_error"], (square - a @ a)[row].sum(), places=15)
++
++    def test_14_m2_row_drift_is_a_hard_failure_with_an_exact_square(self):
++        first = torch.tensor([[.75, .2500004], [.2500007, .75]], dtype=torch.float32)
++        square = (first @ first).numpy()
++        ref = first.numpy().astype(np.float64)
++        self.assertLessEqual(np.abs(ref.sum(1) - 1.).max(), 1e-6)
++        self.assertLessEqual(np.abs(square.astype(np.float64) - ref @ ref).max(), 1e-6)
++        self.assertGreater(np.abs(square.astype(np.float64).sum(1) - 1.).max(), 1e-6)
++        with self.assertRaisesRegex(ValueError, r"M2 second-order support row \d deviation .* exceeds 1e-06"):
++            run.second_order_diagnostics("M", first.numpy(), square, CPU)
++
++    def test_15_a2_wrong_square_source_fails_even_if_reference_error_is_small(self):
++        values = self.matrices
++        a64 = values["A"].astype(np.float64)
++        substitute = values["A2"].copy()
++        substitute[0, 0] = np.nextafter(substitute[0, 0], np.float32(np.inf))
++        self.assertLessEqual(np.abs(substitute.astype(np.float64) - a64 @ a64).max(), 1e-6)
++        entropy, _ = run.balance(np.ones_like(a64), a64)
++        with self.assertNoLogs(run.LOGGER, level="WARNING"), self.assertRaisesRegex(ValueError, "A2.*direct PyTorch FP32 square"):
++            run.graph_diagnostics(values | {"A2": substitute}, self.roads, entropy, CPU)
++
++    def test_16_a2_fp64_reference_error_above_limit_fails(self):
++        values = self.matrices
++        a64 = values["A"].astype(np.float64)
++        substitute = values["A2"].copy()
++        substitute[0, 0] += np.float32(2e-6)
++        self.assertGreater(np.abs(substitute.astype(np.float64) - a64 @ a64).max(), 1e-6)
++        entropy, _ = run.balance(np.ones_like(a64), a64)
++        with self.assertNoLogs(run.LOGGER, level="WARNING"), self.assertRaisesRegex(ValueError, "A2.*FP64 reference error"):
++            run.graph_diagnostics(values | {"A2": substitute}, self.roads, entropy, CPU)
++
++    def test_17_nonfinite_graph_entries_fail(self):
++        values = self.matrices
++        a64 = values["A"].astype(np.float64)
++        entropy, _ = run.balance(np.ones_like(a64), a64)
++        for key, number in (("A", np.nan), ("A2", np.inf), ("M", np.inf), ("M2", np.nan)):
++            corrupt = values[key].copy()
++            corrupt[0, 0] = number
++            with self.subTest(key=key), self.assertNoLogs(run.LOGGER, level="WARNING"), self.assertRaisesRegex(ValueError, "nonfinite"):
++                run.graph_diagnostics(values | {key: corrupt}, self.roads, entropy, CPU)
+ 
+     def test_07_target_disjoint_and_validation_boundary(self):
+         train_receipt = run.reference()

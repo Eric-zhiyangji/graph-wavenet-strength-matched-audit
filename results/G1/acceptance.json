@@ -1,0 +1,29 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "fixed-support-training/formal-metrla-seed20261218/verified/completion_audit.json",
+    "sha256": "6e8f6f9ac0d1813be0a609afc67c8a2c50819d488dafac44b1818247f42a4dfb"
+  },
+  "data": {
+    "status": "PASS",
+    "epoch_orders_replayed_and_identical": true,
+    "final_rng_and_parameter_signatures_identical": true,
+    "frozen_operators_and_physical_graph_exact": true,
+    "initial_weights_reconstructed_from_seed": true,
+    "same_valid_label_counts_per_batch": true,
+    "matrix_sha256": {
+      "A": "5c4f80ac84a99ca077bc69f5d920d55281f47f97d11181915135b7d1af1d393d",
+      "A2": "62e708f987517df9cdc69daf720081b0370b18f7776e28a55986ec61a092d102",
+      "M": "4fe184829d938edfec629c0a059425fd43f95f086915c53e4169bdb1a4988751",
+      "M2": "9ae78cd9d9942b89819cca80cc10d722ada45a2fde784b4c5baae8eceda656f8"
+    },
+    "physical_graph_sha256": [
+      "0723b289a855a13dcf27cf8e1d3b7a46e84da40f6e51d5ab976dd883935d0748",
+      "611a33fb37f2008a6c93e726ba48d8004fd09d0e93122afbd90669fb919422e8"
+    ],
+    "validation_or_test_access": false,
+    "initial_sha256": "49b10303d7ea026c378c58a187b2b7c0cd3ff5b47bccec0120bbb22b88a8b20c",
+    "pair_manifest_sha256": "17c85f6656764b2446b8cac65e30ea86923786470797a5b7c220304f44c50b1b"
+  }
+}

@@ -1,0 +1,184 @@
+--- a/multi-seed/run_groups.py
++++ b/multi-seed/run_groups.py
+@@ -28,6 +28,23 @@
+ SECOND_ORDER_ACCEPTANCE = "second-order-acceptance-v1.0"
+ SECOND_ORDER_TOLERANCE = 1e-6
+ LOGGER = logging.getLogger(__name__)
++G2_BRIDGE_VERSION = "g2-producer-consumer-bridge-v1"
++G2_BRIDGE_REGISTRATION = "G2_PRODUCER_CONSUMER_VERSION_BRIDGE.json"
++G2_PRODUCER_SHA = "04bb86897ca7cb3e2a59de104ae172d2db95d27f2ca027e75457e1c8cc1b984c"
++G2_BINDING_FIX_SHA = "4fa77bb4f03cf98efe6adb8b184707a43f1f9369305a26bb159173c3e57d9f16"
++G2_DONOR_SIGNATURE = "ded5d5cf0223c680da0b7f004437199db310d6ccd10fe74f4c761607eb88f95e"
++G2_HISTORICAL_INPUTS = {
++    "donor/donor_epoch_100.pth": "f2d221120753b105da0d7a3addc3cd0f67877dad65d768b2aaf2560b38d7f115",
++    "donor/donor_manifest.json": "181e52e68e718985c38b1d4de1faf4912e0ff20760530eb23d68a436ae21b2e0",
++    "donor/run_config.json": "492102543e72327b9d9a670a984faac3d8ad44d722f09076ab5edc402eb1199e",
++    "donor/split_receipt.json": "404ca9eab9f2daf4370a5a15dd30339be8c1f0fde909361096e480a2c1dbcb9b",
++    "donor/events.jsonl": "bdb2026baa87a56c24ef5402eeebe28fdde457b3c2be77363a06ba374182715f",
++    "donor/stage_receipt.json": "bd6e3e60b98570260661057f5fcbab34501170d5c7e5bfd4c91eff01d38ed408",
++    "graph/supports.npz": "2935589863cd88241dff0af31e1d2dc908a3c5579efbd7c174b01926e9713c8f",
++    "graph/graph_receipt.json": "6ac7f9f52e4affe95dd3e0a648741846b366af00f0bbe94c7870a2999ba321ea",
++    "graph/stage_receipt.json": "9e87edf6be62e26fa2a987b9941abb4a6ba2fca6a09ff419a6c855b0ecb3be6c",
++    "graph/graph_audit.json": "4b5a431306c73a79c9b5fc615db0e8ef5f2e3f4c603bb6995f2f44ff2e1f6509",
++}
+ 
+ 
+ def runner_sha():
+@@ -36,6 +53,25 @@
+ 
+ def reference():
+     return read(ROOT / REFERENCE)
++
++
++def verify_g2_bridge_version(group, producer, consumer, allowed):
++    require(allowed and group == Group("G2", 20261219, 20261220) and producer == G2_PRODUCER_SHA,
++            "unregistered producer or group for G2 version bridge")
++    path = Path(__file__).resolve().with_name(G2_BRIDGE_REGISTRATION)
++    registered = read(bound(path, path))
++    require(registered == {"bridge_version": G2_BRIDGE_VERSION, "group": group.receipt(),
++            "producer_runner_sha256": producer, "binding_fix_runner_sha256": G2_BINDING_FIX_SHA,
++            "consumer_runner_sha256": consumer}, "G2 bridge consumer does not match release registration")
++    return {"version": G2_BRIDGE_VERSION, "registration_sha256": sha(path),
++            "historical_artifact_sha256": dict(G2_HISTORICAL_INPUTS)}
++
++
++def attest_g2_history(group_root, stage):
++    for name, digest in G2_HISTORICAL_INPUTS.items():
++        if name.startswith(stage + "/"):
++            path = group_root / name
++            attest(bound(path, path), digest)
+ 
+ 
+ def training_inputs(config):
+@@ -68,7 +104,7 @@
+         donor.run_formal(model, optimizer, shuffle, order, windows, config, device, signature, output, events, False)
+ 
+ 
+-def load_donor(args, group, group_root):
++def load_donor(args, group, group_root, *, allow_g2_bridge=False):
+     path = bound(args.donor_checkpoint, group_root / "donor" / DONOR_WEIGHT)
+     attest(path, args.donor_sha256)
+     manifest = read(path.with_name("donor_manifest.json"))
+@@ -80,8 +116,16 @@
+         attest(path.with_name(filename), manifest[f"{name}_sha256"])
+     record = read(path.with_name("run_config.json"))
+     require(record["mode"] == "formal" and record["group"] == group.receipt() and record["configuration"] == group.donor_config
+-            and record["runner_sha256"] == runner_sha() and record["source_sha256"] == LOCKS
++            and record["source_sha256"] == LOCKS
+             and record["run_signature"] == manifest["run_signature"], "wrong donor group, seed, configuration or source")
++    producer, consumer = record["runner_sha256"], runner_sha()
++    if producer != consumer:
++        verify_g2_bridge_version(group, producer, consumer, allow_g2_bridge)
++        attest_g2_history(group_root, "donor")
++        stage = read(group_root / "donor/stage_receipt.json")
++        require(record["run_signature"] == G2_DONOR_SIGNATURE and stage["status"] == "complete"
++                and stage["stage"] == "donor" and stage["group"] == group.receipt()
++                and stage["entry_sha256"] == producer, "registered G2 donor provenance differs")
+     require(read(path.with_name("split_receipt.json")) == reference(), "donor used a different split")
+     donor.verify_commits(path.with_name("events.jsonl"), manifest["committed_epochs"], 100, 375)
+     return path, manifest, record
+@@ -198,16 +242,43 @@
+           "physical_graph_sha256": reference()["phys_support_sha256"], "diagnostics": diagnostics, "p0_synthetic_sizes": [1, 3]})
+ 
+ 
+-def load_graph(args, group, group_root, roads, checkpoint, run_record, device):
++def load_graph(args, group, group_root, roads, checkpoint, run_record, device, *, allow_g2_bridge=False):
+     panel = bound(args.graph_path, group_root / "graph/supports.npz")
+     attest(panel, args.graph_sha256)
+     g = read(panel.with_name("graph_receipt.json"))
+-    require(g["status"] == "PASS" and g["group"] == group.receipt() and g["runner_sha256"] == runner_sha()
++    require(g["status"] == "PASS" and g["group"] == group.receipt()
+             and g.get("second_order_acceptance") == SECOND_ORDER_ACCEPTANCE and g.get("square_device_type") == device.type
+             and g["panel_sha256"] == args.graph_sha256 and g["donor_sha256"] == args.donor_sha256
+             and g["donor_manifest_sha256"] == sha(checkpoint.with_name("donor_manifest.json"))
+             and g["donor_run_signature"] == run_record["run_signature"]
+             and g["physical_graph_sha256"] == reference()["phys_support_sha256"], "graph receipt does not match donor or group")
++    producer, consumer = g["runner_sha256"], runner_sha()
++    donor_producer = run_record.get("runner_sha256", consumer)
++    require(donor_producer == producer, "donor and graph producers differ")
++    legacy_provenance = {"group": group.receipt(), "donor_sha256": args.donor_sha256, "graph_sha256": args.graph_sha256,
++                         "graph_receipt_sha256": sha(panel.with_name("graph_receipt.json")), "runner_sha256": producer}
++    bridge = None
++    if producer != consumer:
++        bridge = verify_g2_bridge_version(group, producer, consumer, allow_g2_bridge)
++        attest_g2_history(group_root, "donor")
++        attest_g2_history(group_root, "graph")
++        require(checkpoint == group_root / "donor" / DONOR_WEIGHT
++                and run_record == read(group_root / "donor/run_config.json")
++                and run_record["run_signature"] == G2_DONOR_SIGNATURE, "registered G2 donor provenance differs")
++        stage = read(panel.with_name("stage_receipt.json"))
++        audit_receipt = read(panel.with_name("graph_audit.json"))
++        recorded_donor = {Path(name).name: digest for name, digest in G2_HISTORICAL_INPUTS.items() if name.startswith("donor/")}
++        recorded_graph = {name: {"sha256": G2_HISTORICAL_INPUTS[f"graph/{name}"],
++                                 "bytes": panel.with_name(name).stat().st_size}
++                          for name in ("supports.npz", "graph_receipt.json", "stage_receipt.json")}
++        require(stage["status"] == "complete" and stage["stage"] == "graph" and stage["group"] == group.receipt()
++                and stage["entry_sha256"] == producer and audit_receipt["audit_status"] == "PASS"
++                and audit_receipt["group"] == group.receipt() and audit_receipt["checkpoint"] == str(checkpoint)
++                and audit_receipt["output"] == str(panel.parent) and audit_receipt["donor_run_signature"] == G2_DONOR_SIGNATURE
++                and audit_receipt["source_sha256"] == LOCKS and audit_receipt["graph_receipt"] == g
++                and audit_receipt["donor_inputs"] == recorded_donor and audit_receipt["files"] == recorded_graph
++                and audit_receipt["stage_receipt"] == stage and audit_receipt["reloaded_archive_provenance"] == legacy_provenance,
++                "registered G2 graph audit provenance differs")
+     with np.load(panel, allow_pickle=False) as archive:
+         require(tuple(archive.files) == GRAPH_NAMES, "only A/M supported")
+         matrices = {name: archive[name] for name in GRAPH_NAMES}
+@@ -215,8 +286,8 @@
+     a = matrices["A"].astype(np.float64)
+     entropy, _ = balance(np.ones_like(a), a)
+     graph_diagnostics(matrices, roads, entropy, device)
+-    provenance = {"group": group.receipt(), "donor_sha256": args.donor_sha256, "graph_sha256": args.graph_sha256,
+-                  "graph_receipt_sha256": sha(panel.with_name("graph_receipt.json")), "runner_sha256": runner_sha()}
++    provenance = legacy_provenance | {"runner_sha256": consumer,
++                 "producer_consumer": {"producer_runner_sha256": producer, "consumer_runner_sha256": consumer, "bridge": bridge}}
+     return matrices, provenance
+ 
+ 
+@@ -250,21 +321,23 @@
+ 
+ 
+ def build_refit(args, group, group_root, output, device):
+-    checkpoint, _, record = load_donor(args, group, group_root)
++    checkpoint, _, record = load_donor(args, group, group_root, allow_g2_bridge=True)
+     config = group.refit_config
+     roads = physical_roads()
+-    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record, device)
++    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record, device, allow_g2_bridge=True)
+     windows, origins, loaded_roads, receipt = training_inputs(config)
+     require(all(np.array_equal(expected, actual) for expected, actual in zip(roads, loaded_roads)),
+             "training and archived physical graphs differ")
+     output.mkdir(parents=True)
+     specification, initial = refit.register_pair(output, config, roads, matrices, provenance, receipt, device)
+     pair = {"status": "complete", "group": group.receipt(), "epoch": 100, "selected_using_validation": False,
++            "producer_consumer": provenance["producer_consumer"],
+             "arms": {arm: refit.train_arm(output / arm, arm, specification, initial, config, roads, matrices,
+                                           windows, origins, device, False) for arm in ARMS}}
+     accepted = training_pair_audit(output, group, specification, receipt, matrices, initial, origins, pair)
+     write(output / "pair_manifest.json", pair)
+-    write(output / "acceptance.json", accepted | {"pair_manifest_sha256": sha(output / "pair_manifest.json"),
++    write(output / "acceptance.json", accepted | {"producer_consumer": provenance["producer_consumer"],
++                                                 "pair_manifest_sha256": sha(output / "pair_manifest.json"),
+                                                  "run_config_sha256": sha(output / "run_config.json")})
+ 
+ 
+@@ -297,6 +370,8 @@
+             and spec["mode"] == refit.MODE and spec["arms"] == list(ARMS)
+             and spec["configuration"] == group.refit_config and spec["sources"] == provenance
+             and read(directory / "split_receipt.json") == reference(), "wrong accepted fixed support pair or upstream hashes")
++    require(pair.get("producer_consumer") == acceptance.get("producer_consumer") == provenance["producer_consumer"],
++            "paired checkpoint producer/consumer provenance differs")
+     attest(directory / "initial_backbone.pt", spec["initial_sha256"])
+     models = {}
+     for arm in ARMS:
+@@ -310,9 +385,9 @@
+ 
+ 
+ def run_validation(args, group, group_root, output, device):
+-    checkpoint, _, record = load_donor(args, group, group_root)
++    checkpoint, _, record = load_donor(args, group, group_root, allow_g2_bridge=True)
+     roads = physical_roads()
+-    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record, device)
++    matrices, provenance = load_graph(args, group, group_root, roads, checkpoint, record, device, allow_g2_bridge=True)
+     models, acceptance = load_refit_pair(args, group, group_root, matrices, roads, provenance, device)
+     windows, origins, timestamps, split = validate.validation_inputs(group.refit_config, reference())
+     require(split["allowed_speed_splits"] == ["train", "val"] and split["last_raw_speed_row_loaded"] == 27410

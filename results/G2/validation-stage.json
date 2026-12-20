@@ -1,0 +1,18 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "G2/validation/stage_receipt.json",
+    "sha256": "872191d672e18a3223ceb2e99ef4245710a9b0275117e2f312577400e48a2bf0"
+  },
+  "data": {
+    "status": "complete",
+    "group": {
+      "group_id": "G2",
+      "donor_seed": 20261219,
+      "refit_seed": 20261220
+    },
+    "stage": "validation",
+    "entry_sha256": "41d24e2239c21c04b4f06da17888e90947c253f61e05255e075a1ed00b487aad"
+  }
+}

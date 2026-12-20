@@ -1,0 +1,11 @@
+{
+  "bridge_version": "g2-producer-consumer-bridge-v1",
+  "group": {
+    "group_id": "G2",
+    "donor_seed": 20261219,
+    "refit_seed": 20261220
+  },
+  "producer_runner_sha256": "04bb86897ca7cb3e2a59de104ae172d2db95d27f2ca027e75457e1c8cc1b984c",
+  "binding_fix_runner_sha256": "4fa77bb4f03cf98efe6adb8b184707a43f1f9369305a26bb159173c3e57d9f16",
+  "consumer_runner_sha256": "41d24e2239c21c04b4f06da17888e90947c253f61e05255e075a1ed00b487aad"
+}

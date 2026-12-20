@@ -1,0 +1,18 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "G2/refit/stage_receipt.json",
+    "sha256": "cb84e1bf975e636e0bdd7cd6c9c8749b4c3708eaba3260e69a68af6341a00bc1"
+  },
+  "data": {
+    "status": "complete",
+    "group": {
+      "group_id": "G2",
+      "donor_seed": 20261219,
+      "refit_seed": 20261220
+    },
+    "stage": "refit",
+    "entry_sha256": "41d24e2239c21c04b4f06da17888e90947c253f61e05255e075a1ed00b487aad"
+  }
+}

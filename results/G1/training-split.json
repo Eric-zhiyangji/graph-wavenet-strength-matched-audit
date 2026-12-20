@@ -1,0 +1,87 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "donor-acceptance/backups/donor-metrla-seed20261217/split_receipt.json",
+    "sha256": "404ca9eab9f2daf4370a5a15dd30339be8c1f0fde909361096e480a2c1dbcb9b"
+  },
+  "data": {
+    "split_lock_sha256": "9fe65fdbaa730e23d612c1a3927a28ddf1f7eea203d9452a104019686c99cd96",
+    "sensor_order_sha256": "2a38ef551082d02d5622f03d6bc0231b2aaefac9775ad2f13195be63a92c9a56",
+    "road_graph_sha256": "a35687c6e15aa228dc45027b0ed2a0ea0f4ec78f573deb992c595092d12f61b3",
+    "phys_support_sha256": [
+      "0723b289a855a13dcf27cf8e1d3b7a46e84da40f6e51d5ab976dd883935d0748",
+      "611a33fb37f2008a6c93e726ba48d8004fd09d0e93122afbd90669fb919422e8"
+    ],
+    "allowed_speed_splits": [
+      "train"
+    ],
+    "last_raw_speed_row_loaded": 23985,
+    "test_speed_and_archives_accessed": false,
+    "scaler_fit_from_training_inputs": {
+      "mean": 54.40263862418482,
+      "std_population": 19.49677954088568,
+      "first_input_index": 0,
+      "last_input_index": 23973,
+      "includes_raw_zeros": true
+    },
+    "split_lock": {
+      "input_offsets": [
+        -11,
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0
+      ],
+      "target_offsets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "before_trim_target_overlaps": {
+        "train_val": 11,
+        "val_test_boundary": 11
+      },
+      "after_trim_target_overlaps": {
+        "train_val": 0,
+        "val_test_boundary": 0,
+        "train_test_boundary": 0
+      },
+      "splits": {
+        "train": {
+          "windows": 23963,
+          "origin_start_inclusive": 11,
+          "origin_stop_exclusive": 23974,
+          "first_target_index": 12,
+          "last_target_index": 23985
+        },
+        "val": {
+          "windows": 3414,
+          "origin_start_inclusive": 23985,
+          "origin_stop_exclusive": 27399,
+          "first_target_index": 23986,
+          "last_target_index": 27410
+        },
+        "test_boundary": {
+          "first_target_index": 27411
+        }
+      }
+    }
+  }
+}

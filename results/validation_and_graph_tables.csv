@@ -1,0 +1,35 @@
+group,paper_item,metric,value,units,source
+G1,Table 1,A masked MAE,3.2694535208868225,mph,G1/validation.json
+G1,Table 1,M masked MAE,3.2516358453601706,mph,G1/validation.json
+G1,Table 1,M minus A,-0.017817675526651717,mph,G1/validation.json
+G1,Table 1,288 lower,-0.048087540896828214,mph,G1/validation.json
+G1,Table 1,288 upper,0.01600097344910475,mph,G1/validation.json
+G1,Table 2,Outgoing strength difference,5.3551048040390015e-09,support diagnostic,G1/graph.json
+G1,Table 2,Incoming strength difference,4.889443516731262e-09,support diagnostic,G1/graph.json
+G1,Table 2,Diagonal difference,0.0,support diagnostic,G1/graph.json
+G1,Table 2,Relative off-diagonal distance,0.44026940285197685,support diagnostic,G1/graph.json
+G1,Table 2,Mean top-five overlap,0.20193236714975846,support diagnostic,G1/graph.json
+G1,Table 2,Two-hop incoming difference,0.055410799104720354,support diagnostic,G1/graph.json
+G1,Table 3,144 lower,-0.04956070858700343,mph,G1/validation.json
+G1,Table 3,144 upper,0.015382029132497746,mph,G1/validation.json
+G1,Table 3,288 lower,-0.048087540896828214,mph,G1/validation.json
+G1,Table 3,288 upper,0.01600097344910475,mph,G1/validation.json
+G1,Table 3,576 lower,-0.04592044849524317,mph,G1/validation.json
+G1,Table 3,576 upper,0.01567979752085161,mph,G1/validation.json
+G2,Table 1,A masked MAE,3.306612750810982,mph,G2/validation.json
+G2,Table 1,M masked MAE,3.281344562008845,mph,G2/validation.json
+G2,Table 1,M minus A,-0.025268188802136972,mph,G2/validation.json
+G2,Table 1,288 lower,-0.06948516455220287,mph,G2/validation.json
+G2,Table 1,288 upper,0.02209339894706342,mph,G2/validation.json
+G2,Table 2,Outgoing strength difference,5.122274160385132e-09,support diagnostic,G2/graph.json
+G2,Table 2,Incoming strength difference,4.889443516731262e-09,support diagnostic,G2/graph.json
+G2,Table 2,Diagonal difference,0.0,support diagnostic,G2/graph.json
+G2,Table 2,Relative off-diagonal distance,0.5122854522194323,support diagnostic,G2/graph.json
+G2,Table 2,Mean top-five overlap,0.1497584541062802,support diagnostic,G2/graph.json
+G2,Table 2,Two-hop incoming difference,0.08674518391489983,support diagnostic,G2/graph.json
+G2,Table 3,144 lower,-0.0730347968593716,mph,G2/validation.json
+G2,Table 3,144 upper,0.019283326658226952,mph,G2/validation.json
+G2,Table 3,288 lower,-0.06948516455220287,mph,G2/validation.json
+G2,Table 3,288 upper,0.02209339894706342,mph,G2/validation.json
+G2,Table 3,576 lower,-0.05887905639128283,mph,G2/validation.json
+G2,Table 3,576 upper,0.01785836253806838,mph,G2/validation.json

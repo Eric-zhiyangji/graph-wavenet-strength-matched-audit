@@ -1,0 +1,17 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "donor-acceptance/backups/donor-metrla-seed20261217/donor_manifest.json",
+    "sha256": "12fb0d1fd231f6643ec191576e4fc6853f3cd67a9ab19572dbf01f59f37ad5f9"
+  },
+  "data": {
+    "status": "complete",
+    "checkpoint": "donor_epoch_100.pth",
+    "checkpoint_sha256": "9ed4bef6d03243b501d4aed8f7e5c93e9dcf0c81cd9eae017ec823c4bd68a371",
+    "epoch": 100,
+    "selection_uses_validation": false,
+    "run_config_sha256": "e8b7ceb32fa9e9c8499524dfffe81326db559d6372202e8306f92b08ad19da11",
+    "split_receipt_sha256": "404ca9eab9f2daf4370a5a15dd30339be8c1f0fde909361096e480a2c1dbcb9b"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "fixed-support-training/formal-metrla-seed20261218/backup/run/pair_manifest.json",
+    "sha256": "17c85f6656764b2446b8cac65e30ea86923786470797a5b7c220304f44c50b1b"
+  },
+  "data": {
+    "status": "complete",
+    "epoch": 100,
+    "selection_uses_validation": false,
+    "arms": {
+      "A": {
+        "checkpoint_sha256": "7534963a6386718a84daf06180b2f45a3183042ecad9d0abf7ecfb4e29c135b2",
+        "updates": 37500
+      },
+      "M": {
+        "checkpoint_sha256": "eea10bd679cd5b4d3d8b4b7d1e66e12b66ccdbf8e4442364d5ea8e20acd60ae4",
+        "updates": 37500
+      }
+    }
+  }
+}

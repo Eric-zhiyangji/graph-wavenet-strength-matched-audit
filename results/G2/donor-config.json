@@ -1,0 +1,102 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "G2/donor/run_config.json",
+    "sha256": "492102543e72327b9d9a670a984faac3d8ad44d722f09076ab5edc402eb1199e"
+  },
+  "data": {
+    "mode": "formal",
+    "group": {
+      "group_id": "G2",
+      "donor_seed": 20261219,
+      "refit_seed": 20261220
+    },
+    "runner_sha256": "04bb86897ca7cb3e2a59de104ae172d2db95d27f2ca027e75457e1c8cc1b984c",
+    "configuration": {
+      "protocol": "gwn-metrla-target-disjoint-donor-v1",
+      "seed": 20261219,
+      "batch_size": 64,
+      "epochs": 100,
+      "selection": {
+        "strategy": "fixed_epoch",
+        "epoch": 100,
+        "early_stopping": false,
+        "formal_validation": "held_out"
+      },
+      "model": {
+        "num_nodes": 207,
+        "dropout": 0.3,
+        "gcn_bool": true,
+        "addaptadj": true,
+        "in_dim": 2,
+        "out_dim": 12,
+        "residual_channels": 32,
+        "dilation_channels": 32,
+        "skip_channels": 256,
+        "end_channels": 512,
+        "kernel_size": 2,
+        "blocks": 4,
+        "layers": 2
+      },
+      "graph": {
+        "adjacency": "doubletransition",
+        "adaptive_init": "random",
+        "adaptive_embedding_dim": 10,
+        "diffusion_order": 2
+      },
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0001,
+        "foreach": false,
+        "fused": false
+      },
+      "learning_rate_schedule": "constant",
+      "grad_clip_norm": 5.0,
+      "precision": "FP32",
+      "preprocessing": {
+        "input_steps": 12,
+        "target_steps": 12,
+        "features": [
+          "speed",
+          "time_in_day"
+        ],
+        "scaler": "population mean/std fitted on retained training inputs, including zeros",
+        "speed_label_mask": "finite and nonzero",
+        "train_padding": "repeat last origin before shuffle; left-pad model input one step",
+        "validation_batch_padding": false
+      },
+      "metrics": {
+        "train_loss": "masked MAE over 12 horizons in mph",
+        "validation": [
+          "MAE",
+          "RMSE",
+          "MAPE percent"
+        ],
+        "validation_scope": "smoke only; global and by horizon"
+      },
+      "split_lock_sha256": "9fe65fdbaa730e23d612c1a3927a28ddf1f7eea203d9452a104019686c99cd96",
+      "checkpoint": {
+        "formal_selection": "donor_epoch_100.pth"
+      }
+    },
+    "environment": {
+      "python": "3.10.22",
+      "torch": "2.9.1+cu128",
+      "numpy": "1.26.4",
+      "scipy": "1.11.4",
+      "h5py": "3.15.1",
+      "hdf5": "1.14.6",
+      "cuda_build": "12.8",
+      "cudnn": 91002,
+      "deterministic_algorithms": true,
+      "float32_matmul_precision": "highest"
+    }
+  }
+}

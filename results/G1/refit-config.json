@@ -1,0 +1,101 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "fixed-support-training/formal-metrla-seed20261218/backup/run/run_config.json",
+    "sha256": "578dd0dfc6cd8cfdefc0262961a1174870358d75d63b9df63f3e6405cb773801"
+  },
+  "data": {
+    "mode": "am_fixed_refit",
+    "arms": [
+      "A",
+      "M"
+    ],
+    "entry_sha256": "7f5bf7c5ab17e1f96abbe6359fffc0fde59725f500d7b6c933e2e5e06b651c5d",
+    "initial_sha256": "49b10303d7ea026c378c58a187b2b7c0cd3ff5b47bccec0120bbb22b88a8b20c",
+    "configuration": {
+      "protocol": "gwn-metrla-target-disjoint-am-fixed-refit-v1",
+      "seed": 20261218,
+      "batch_size": 64,
+      "epochs": 100,
+      "selection": {
+        "strategy": "fixed_epoch",
+        "epoch": 100,
+        "early_stopping": false,
+        "formal_validation": "held_out"
+      },
+      "model": {
+        "num_nodes": 207,
+        "dropout": 0.3,
+        "gcn_bool": true,
+        "addaptadj": false,
+        "in_dim": 2,
+        "out_dim": 12,
+        "residual_channels": 32,
+        "dilation_channels": 32,
+        "skip_channels": 256,
+        "end_channels": 512,
+        "kernel_size": 2,
+        "blocks": 4,
+        "layers": 2
+      },
+      "graph": {
+        "adjacency": "doubletransition",
+        "adaptive_init": "archived_fixed_pair",
+        "diffusion_order": 2
+      },
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0001,
+        "foreach": false,
+        "fused": false
+      },
+      "learning_rate_schedule": "constant",
+      "grad_clip_norm": 5.0,
+      "precision": "FP32",
+      "preprocessing": {
+        "input_steps": 12,
+        "target_steps": 12,
+        "features": [
+          "speed",
+          "time_in_day"
+        ],
+        "scaler": "population mean/std fitted on retained training inputs, including zeros",
+        "speed_label_mask": "finite and nonzero",
+        "train_padding": "repeat last origin before shuffle; left-pad model input one step",
+        "validation_batch_padding": false
+      },
+      "metrics": {
+        "train_loss": "masked MAE over 12 horizons in mph",
+        "validation": [
+          "MAE",
+          "RMSE",
+          "MAPE percent"
+        ],
+        "validation_scope": "held out during refit"
+      },
+      "split_lock_sha256": "9fe65fdbaa730e23d612c1a3927a28ddf1f7eea203d9452a104019686c99cd96",
+      "checkpoint": {
+        "formal_selection": "refit_epoch_100.pth"
+      }
+    },
+    "environment": {
+      "python": "3.10.22",
+      "torch": "2.9.1+cu128",
+      "numpy": "1.26.4",
+      "scipy": "1.11.4",
+      "h5py": "3.15.1",
+      "hdf5": "1.14.6",
+      "cuda_build": "12.8",
+      "cudnn": 91002,
+      "deterministic_algorithms": true,
+      "float32_matmul_precision": "highest"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "G2/donor/donor_manifest.json",
+    "sha256": "181e52e68e718985c38b1d4de1faf4912e0ff20760530eb23d68a436ae21b2e0"
+  },
+  "data": {
+    "status": "complete",
+    "checkpoint": "donor_epoch_100.pth",
+    "checkpoint_sha256": "f2d221120753b105da0d7a3addc3cd0f67877dad65d768b2aaf2560b38d7f115",
+    "epoch": 100,
+    "selection_uses_validation": false,
+    "run_config_sha256": "492102543e72327b9d9a670a984faac3d8ad44d722f09076ab5edc402eb1199e",
+    "split_receipt_sha256": "404ca9eab9f2daf4370a5a15dd30339be8c1f0fde909361096e480a2c1dbcb9b"
+  }
+}

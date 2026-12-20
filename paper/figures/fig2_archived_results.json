@@ -1,0 +1,25 @@
+{
+  "contrast": "M_minus_A",
+  "unit": "mph",
+  "block_origins": 288,
+  "reference_margin_mph": "0.05",
+  "reference_margin_source": "MULTI_SEED_EXECUTION_REGISTRATION.md",
+  "groups": {
+    "G1": {
+      "estimate": "-0.017817675526651717",
+      "interval": [
+        "-0.048087540896828214",
+        "0.01600097344910475"
+      ],
+      "source": "fixed-support-training/validation-metrla-seed20261218/run/validation_report.json"
+    },
+    "G2": {
+      "estimate": "-0.025268189",
+      "interval": [
+        "-0.069485165",
+        "0.022093399"
+      ],
+      "source": "G2_VALIDATION_AND_PAIRED_ERROR_AUDIT_REPORT.md"
+    }
+  }
+}

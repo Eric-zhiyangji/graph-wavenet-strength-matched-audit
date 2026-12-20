@@ -1,0 +1,29 @@
+{
+  "profile": "historical_reference_only",
+  "source": "multi-seed/protocol.py::LOCKS",
+  "locks": {
+    "MULTI_SEED_EXECUTION_REGISTRATION.md": "b258853c30016615ded1274453e5808da10537d2bd64d7ac900ba95ff705d33f",
+    "MULTI_SEED_ENGINEERING_CHECKLIST.md": "d446e75b9c7018944ae16cde57fbdd00635f31305a7e735fe62aad629254416c",
+    "refine-logs/EXPERIMENT_PLAN.md": "567db7cb916d385b8ecaf3be5036f4ff4f9776ef003a7c128ed7199ad2ae7736",
+    "engineering-validation/SPLIT_LOCK.json": "9fe65fdbaa730e23d612c1a3927a28ddf1f7eea203d9452a104019686c99cd96",
+    "baseline-reconstruction/DONOR_PROTOCOL.json": "a5f9a95fcf907723c683b9360c1523f3e45c4a914e4272392cc3ec8ed90c6f1e",
+    "donor-acceptance/backups/donor-metrla-seed20261217/split_receipt.json": "404ca9eab9f2daf4370a5a15dd30339be8c1f0fde909361096e480a2c1dbcb9b",
+    "baseline-reconstruction/train_donor.py": "3b1c0b052dffbde377abc11ccd495de977a9a2538e7f96a23442cd994b5e7c4d",
+    "fixed-support-training/train_refit.py": "7f5bf7c5ab17e1f96abbe6359fffc0fde59725f500d7b6c933e2e5e06b651c5d",
+    "fixed-support-training/validate_refit.py": "867ac959c48d3f665441d19f43d8b5c883fbd64b300e0d29d697e4bb8352cc38",
+    "fixed-support-training/formal-metrla-seed20261218/audit_completed_refit.py": "799659f918ff54bc4eeaf1ed93934c3ab1c5673c10e48476f1f465eac0973210",
+    "scientific-pilot/pilot_statistics.py": "5a3bf4b2fa561fda2209a0684b6fd4b9da1baf406d59dfb8693dfd5fcfed23ec",
+    "engineering-validation/split_protocol.py": "1ea54f62162a9e31d854e907fa840ae816153c60538b46cced827fd326b1c4d3",
+    "engineering-validation/support_adapter.py": "fb1879d5d480bc61b97e39bd7ff513ad9fc7f94f4d9da6ae5b01f5fb493d0f85",
+    "refine-logs/preflight_strength_audit.py": "a841036767a409451fccf5b496a98734258af28c342199287bbbb09436971dc7",
+    "model.py": "3c778b07b16e38710b55961bd9b124427680da26605a3452ece286c27d0080b7",
+    "util.py": "2bea6e76d8e9dbe5aae3cdc2ea27932c8806531317939262de67e7042824a4d5",
+    "fixed-support-training/validation-metrla-seed20261218/run/validation_report.json": "0c67d01ce5c64816b2e3d581464767eccf5e85ede71ab3ea38772ac5dc3183c1"
+  },
+  "withheld_required_originals": {
+    "donor-acceptance/backups/donor-metrla-seed20261217/split_receipt.json": "404ca9eab9f2daf4370a5a15dd30339be8c1f0fde909361096e480a2c1dbcb9b",
+    "fixed-support-training/formal-metrla-seed20261218/audit_completed_refit.py": "799659f918ff54bc4eeaf1ed93934c3ab1c5673c10e48476f1f465eac0973210",
+    "fixed-support-training/validation-metrla-seed20261218/run/validation_report.json": "0c67d01ce5c64816b2e3d581464767eccf5e85ede71ab3ea38772ac5dc3183c1"
+  },
+  "historical_check_executed_in_candidate": false
+}

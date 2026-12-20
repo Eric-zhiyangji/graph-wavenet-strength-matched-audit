@@ -1,0 +1,112 @@
+{
+  "protocol": "METR-LA, keep downstream forecast origins; trim upstream target crossings",
+  "raw_sha256": "64784b76d6fb8ec9bff4b6decafb354da2bb37840468fdccee5044e511277c05",
+  "raw_time_axis_sha256": "f740f85128a964efffca3e5c8873e591aba636d86e39f2c449c984f7c59da555",
+  "raw_time_zone": "unspecified",
+  "sensor_order_sha256": "2a38ef551082d02d5622f03d6bc0231b2aaefac9775ad2f13195be63a92c9a56",
+  "input_offsets": [
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0
+  ],
+  "target_offsets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "splits": {
+    "train": {
+      "origin_start_inclusive": 11,
+      "origin_stop_exclusive": 23974,
+      "windows": 23963,
+      "first_target_index": 12,
+      "last_target_index": 23985,
+      "first_target_local_clock": "2012-03-01T01:00:00.000000000",
+      "last_target_local_clock": "2012-05-23T06:45:00.000000000",
+      "origin_ids_sha256": "0b212c153feb79858ddc2f5680fcd8ffd121f2915e4feabbfbf169c141a255b3",
+      "origin_unix_nanoseconds_sha256": "f544d23b7efdf1602453ed743088482d8f6a60879a21d570d22c1ae738c90c53",
+      "target_unix_nanoseconds_sha256": "997fbea5c513fc9914461f3ae51b3dbd56eb29e93928da9be746fef39d01b4ec"
+    },
+    "val": {
+      "origin_start_inclusive": 23985,
+      "origin_stop_exclusive": 27399,
+      "windows": 3414,
+      "first_target_index": 23986,
+      "last_target_index": 27410,
+      "first_target_local_clock": "2012-05-23T06:50:00.000000000",
+      "last_target_local_clock": "2012-06-04T04:10:00.000000000",
+      "origin_ids_sha256": "84c6388822ab599e3864f3a6389402383cb497efdbed7d8e2553b2dbb838988a",
+      "origin_unix_nanoseconds_sha256": "8e229c672cdf90c35e8d550ebad2c2b89e7ac93756bc837a28bd7e5ed092a560",
+      "target_unix_nanoseconds_sha256": "e6efddba5929195e40d8067c51bca751b829b0c88f2f21b97f0b0c43f1a2a830"
+    },
+    "test_boundary": {
+      "origin_start_inclusive": 27410,
+      "origin_stop_exclusive": 34260,
+      "windows": 6850,
+      "first_target_index": 27411,
+      "last_target_index": 34271,
+      "first_target_local_clock": "2012-06-04T04:15:00.000000000",
+      "last_target_local_clock": "2012-06-27T23:55:00.000000000",
+      "origin_ids_sha256": "734bcb567609244d823c6cdcf9ab7150718fc1710cccdcfa3f61aa3178f09e3d",
+      "origin_unix_nanoseconds_sha256": "60ac00af981958df0207a7450b98a2c774b7d268230ae11eff24576810106ec3",
+      "target_unix_nanoseconds_sha256": "66f627651f9c277a1096eeb3aa8597850658ea832128eca27e8f9f5d595dd6f2"
+    }
+  },
+  "before_trim_target_overlaps": {
+    "train_val": 11,
+    "val_test_boundary": 11
+  },
+  "after_trim_target_overlaps": {
+    "train_val": 0,
+    "val_test_boundary": 0,
+    "train_test_boundary": 0
+  },
+  "scaler_train_inputs_only": {
+    "mean": 54.4026386241848,
+    "std_population": 19.496779540885683,
+    "values_count": 59524092,
+    "first_input_index": 0,
+    "last_input_index": 23973,
+    "includes_raw_zeros": true
+  },
+  "preexisting_archive_checks": {
+    "train": {
+      "sha256": "3c7d6cd6482c863d35c4a179df2624e9ddd33ff4860b7d2b6442edfb1dd4e087",
+      "verified_x_y_window_layouts": 23974,
+      "quarantined_speed_steps": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "val": {
+      "sha256": "28880b89f521f4af707344ae2c80c4a667a0f9a79f74eef1c6fda7eab2e24440",
+      "verified_x_y_window_layouts": 3425,
+      "quarantined_speed_steps": {
+        "x": 0,
+        "y": 66
+      }
+    }
+  },
+  "last_raw_speed_index_loaded_from_hdf": 27410,
+  "test_archive_opened": false,
+  "road_graph_sha256": "a35687c6e15aa228dc45027b0ed2a0ea0f4ec78f573deb992c595092d12f61b3",
+  "protocol_code_sha256": "1ea54f62162a9e31d854e907fa840ae816153c60538b46cced827fd326b1c4d3"
+}

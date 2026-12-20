@@ -1,0 +1,221 @@
+{
+  "record_type": "public_excerpt_not_historical_original",
+  "excerpt_rules_version": "am-public-excerpt-v1.0",
+  "origin": {
+    "relative_id": "fixed-support-training/validation-metrla-seed20261218/run/validation_report.json",
+    "sha256": "0c67d01ce5c64816b2e3d581464767eccf5e85ede71ab3ea38772ac5dc3183c1"
+  },
+  "data": {
+    "status": "complete",
+    "mode": "validation_only",
+    "scope": "one fixed-support refit pair; conditional on this donor, network, seed, and validation period",
+    "contrast": "M_minus_A",
+    "effect_mph": -0.017817675526651717,
+    "practical_margin_mph": 0.05,
+    "valid_60m_targets": 657337,
+    "all_masked_60m_origins_retained": 181,
+    "main_block_origins": 288,
+    "intervals_by_block": {
+      "288": {
+        "interval_mph": [
+          -0.048087540896828214,
+          0.01600097344910475
+        ],
+        "excludes_zero": false,
+        "entirely_above_plus_delta": false,
+        "entirely_below_minus_delta": false,
+        "entirely_within_practical_margin": true,
+        "upper_at_most_plus_delta": true
+      },
+      "144": {
+        "interval_mph": [
+          -0.04956070858700343,
+          0.015382029132497746
+        ],
+        "excludes_zero": false,
+        "entirely_above_plus_delta": false,
+        "entirely_below_minus_delta": false,
+        "entirely_within_practical_margin": true,
+        "upper_at_most_plus_delta": true
+      },
+      "576": {
+        "interval_mph": [
+          -0.04592044849524317,
+          0.01567979752085161
+        ],
+        "excludes_zero": false,
+        "entirely_above_plus_delta": false,
+        "entirely_below_minus_delta": false,
+        "entirely_within_practical_margin": true,
+        "upper_at_most_plus_delta": true
+      }
+    },
+    "bootstrap": {
+      "replicates": 10000,
+      "seed": 2026121712,
+      "quantiles": [
+        0.0125,
+        0.9875
+      ],
+      "allocation": "unchanged Pilot Bonferroni allocation for two primary contrasts",
+      "reported_primary_contrasts": 1
+    },
+    "validation_origins": 3414,
+    "arms": {
+      "A": {
+        "mae_mph": [
+          2.089504775496881,
+          2.3279800911933792,
+          2.4993143562008715,
+          2.6430471341649424,
+          2.7644842328282193,
+          2.8721724891390576,
+          2.9635586993867933,
+          3.0365712924672876,
+          3.102407297011115,
+          3.1620198717781594,
+          3.2167538324330773,
+          3.2694535208868225
+        ],
+        "valid_count_by_horizon": [
+          657362,
+          657359,
+          657356,
+          657354,
+          657351,
+          657350,
+          657347,
+          657343,
+          657339,
+          657337,
+          657337,
+          657337
+        ]
+      },
+      "M": {
+        "mae_mph": [
+          2.0764389615477428,
+          2.3182433274312007,
+          2.490761474630594,
+          2.6259028161259392,
+          2.744073512139241,
+          2.848017874114403,
+          2.9378858196020814,
+          3.0169211611597433,
+          3.0900520914481806,
+          3.1474523152587874,
+          3.1975693069678197,
+          3.2516358453601706
+        ],
+        "valid_count_by_horizon": [
+          657362,
+          657359,
+          657356,
+          657354,
+          657351,
+          657350,
+          657347,
+          657343,
+          657339,
+          657337,
+          657337,
+          657337
+        ]
+      }
+    },
+    "split_receipt": {
+      "split_lock_sha256": "9fe65fdbaa730e23d612c1a3927a28ddf1f7eea203d9452a104019686c99cd96",
+      "sensor_order_sha256": "2a38ef551082d02d5622f03d6bc0231b2aaefac9775ad2f13195be63a92c9a56",
+      "road_graph_sha256": "a35687c6e15aa228dc45027b0ed2a0ea0f4ec78f573deb992c595092d12f61b3",
+      "phys_support_sha256": [
+        "0723b289a855a13dcf27cf8e1d3b7a46e84da40f6e51d5ab976dd883935d0748",
+        "611a33fb37f2008a6c93e726ba48d8004fd09d0e93122afbd90669fb919422e8"
+      ],
+      "allowed_speed_splits": [
+        "train",
+        "val"
+      ],
+      "last_raw_speed_row_loaded": 27410,
+      "test_speed_and_archives_accessed": false,
+      "scaler_fit_from_training_inputs": {
+        "mean": 54.40263862418482,
+        "std_population": 19.49677954088568,
+        "first_input_index": 0,
+        "last_input_index": 23973,
+        "includes_raw_zeros": true
+      },
+      "split_lock": {
+        "input_offsets": [
+          -11,
+          -10,
+          -9,
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0
+        ],
+        "target_offsets": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "before_trim_target_overlaps": {
+          "train_val": 11,
+          "val_test_boundary": 11
+        },
+        "after_trim_target_overlaps": {
+          "train_val": 0,
+          "val_test_boundary": 0,
+          "train_test_boundary": 0
+        },
+        "splits": {
+          "train": {
+            "windows": 23963,
+            "origin_start_inclusive": 11,
+            "origin_stop_exclusive": 23974,
+            "first_target_index": 12,
+            "last_target_index": 23985
+          },
+          "val": {
+            "windows": 3414,
+            "origin_start_inclusive": 23985,
+            "origin_stop_exclusive": 27399,
+            "first_target_index": 23986,
+            "last_target_index": 27410
+          },
+          "test_boundary": {
+            "first_target_index": 27411
+          }
+        }
+      }
+    },
+    "provenance": {
+      "matrix_sha256": {
+        "A": "5c4f80ac84a99ca077bc69f5d920d55281f47f97d11181915135b7d1af1d393d",
+        "A2": "62e708f987517df9cdc69daf720081b0370b18f7776e28a55986ec61a092d102",
+        "M": "4fe184829d938edfec629c0a059425fd43f95f086915c53e4169bdb1a4988751",
+        "M2": "9ae78cd9d9942b89819cca80cc10d722ada45a2fde784b4c5baae8eceda656f8"
+      },
+      "refit_checkpoint_sha256": {
+        "A": "7534963a6386718a84daf06180b2f45a3183042ecad9d0abf7ecfb4e29c135b2",
+        "M": "eea10bd679cd5b4d3d8b4b7d1e66e12b66ccdbf8e4442364d5ea8e20acd60ae4"
+      },
+      "pair_manifest_sha256": "17c85f6656764b2446b8cac65e30ea86923786470797a5b7c220304f44c50b1b",
+      "acceptance_receipt_sha256": "6e8f6f9ac0d1813be0a609afc67c8a2c50819d488dafac44b1818247f42a4dfb"
+    }
+  }
+}
